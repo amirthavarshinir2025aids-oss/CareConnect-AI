@@ -3,12 +3,28 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+// Generate authentication token
+const generateToken = (user) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not configured");
+  }
+
+  return jwt.sign(
+    {
+      id: user._id,
+      role: user.role,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: "1d" }
+  );
+};
+
 // REGISTER USER
 const registerUser = async (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
 
-    // Validate input
+    // Validate fields
     if (!name || !email || !phone || !password) {
       return res.status(400).json({
         success: false,
@@ -23,9 +39,17 @@ const registerUser = async (req, res) => {
       });
     }
 
-    // Check existing user
+    // Check JWT configuration before creating account
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is not configured");
+    }
+
+    // Normalize user details
+    const normalizedEmail = email.toLowerCase().trim();
+
+    // Check existing account
     const existingUser = await User.findOne({
-      email: email.toLowerCase().trim(),
+      email: normalizedEmail,
     });
 
     if (existingUser) {
@@ -38,17 +62,22 @@ const registerUser = async (req, res) => {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user
+    // Save user in MongoDB
     const newUser = await User.create({
-      name,
-      email,
-      phone,
+      name: name.trim(),
+      email: normalizedEmail,
+      phone: phone.trim(),
       password: hashedPassword,
     });
 
-    res.status(201).json({
+    // Generate token immediately after registration
+    const token = generateToken(newUser);
+
+    // Send token and user details to frontend
+    return res.status(201).json({
       success: true,
       message: "Registration successful",
+      token,
       user: {
         id: newUser._id,
         name: newUser.name,
@@ -57,10 +86,11 @@ const registerUser = async (req, res) => {
         role: newUser.role,
       },
     });
-  } catch (error) {
-    console.error("Registration Error:", error.message);
 
-    res.status(500).json({
+  } catch (error) {
+    console.error("Registration Error:", error);
+
+    return res.status(500).json({
       success: false,
       message: "Registration failed",
     });
@@ -72,6 +102,7 @@ const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    // Validate fields
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -79,8 +110,11 @@ const loginUser = async (req, res) => {
       });
     }
 
+    // Find user
+    const normalizedEmail = email.toLowerCase().trim();
+
     const user = await User.findOne({
-      email: email.toLowerCase().trim(),
+      email: normalizedEmail,
     });
 
     if (!user) {
@@ -90,7 +124,11 @@ const loginUser = async (req, res) => {
       });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    // Verify password
+    const isMatch = await bcrypt.compare(
+      password,
+      user.password
+    );
 
     if (!isMatch) {
       return res.status(401).json({
@@ -99,20 +137,11 @@ const loginUser = async (req, res) => {
       });
     }
 
-    if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET is not configured");
-    }
+    // Generate token
+    const token = generateToken(user);
 
-    const token = jwt.sign(
-      {
-        id: user._id,
-        role: user.role,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" }
-    );
-
-    res.status(200).json({
+    // Send successful response
+    return res.status(200).json({
       success: true,
       message: "Login successful",
       token,
@@ -124,16 +153,18 @@ const loginUser = async (req, res) => {
         role: user.role,
       },
     });
-  } catch (error) {
-    console.error("Login Error:", error.message);
 
-    res.status(500).json({
+  } catch (error) {
+    console.error("Login Error:", error);
+
+    return res.status(500).json({
       success: false,
       message: "Login failed",
     });
   }
 };
 
+// EXPORT FUNCTIONS
 module.exports = {
   registerUser,
   loginUser,

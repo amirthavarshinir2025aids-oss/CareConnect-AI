@@ -38,15 +38,27 @@ function Register() {
       const response = await axios.post(
         "http://localhost:5000/api/auth/register",
         {
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
+          name: formData.name.trim(),
+          email: formData.email.trim().toLowerCase(),
+          phone: formData.phone.trim(),
           password: formData.password,
         }
       );
 
-      alert(response.data.message);
-      navigate("/login");
+      if (!response.data.token || !response.data.user) {
+        alert("Registration succeeded, but automatic login failed.");
+        return;
+      }
+
+      localStorage.setItem("token", response.data.token);
+      localStorage.setItem(
+        "user",
+        JSON.stringify(response.data.user)
+      );
+
+      alert("Registration successful! Welcome to CareConnect AI.");
+
+      navigate("/dashboard");
 
     } catch (error) {
       alert(
@@ -112,7 +124,7 @@ function Register() {
           />
 
           <button type="submit" disabled={loading}>
-            {loading ? "Registering..." : "Register"}
+            {loading ? "Creating Account..." : "Register"}
           </button>
         </form>
 

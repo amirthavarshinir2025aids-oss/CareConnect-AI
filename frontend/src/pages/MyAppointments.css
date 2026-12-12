@@ -1,108 +1,22 @@
 
-.appointment-container {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 35px 15px;
-  background: linear-gradient(135deg, #e8f4fa, #f4f8fc);
-  font-family: Arial, sans-serif;
+/* Fix input text visibility */
+.appointment-container input,
+.appointment-container select,
+.appointment-container textarea {
+  color: #000000 !important;
+  background-color: #ffffff !important;
+  caret-color: #000000;
 }
 
-.appointment-card {
-  width: 100%;
-  max-width: 600px;
-  padding: 38px;
-  background: white;
-  border-radius: 17px;
-  box-shadow: 0 10px 35px rgba(18, 59, 93, 0.1);
+/* Placeholder text */
+.appointment-container input::placeholder,
+.appointment-container textarea::placeholder {
+  color: #666666 !important;
+  opacity: 1;
 }
 
-.appointment-card h1 {
-  color: #123b5d;
-  text-align: center;
-  font-size: 27px;
-  margin-bottom: 10px;
-}
-
-.appointment-card > p {
-  text-align: center;
-  color: #718096;
-  margin-bottom: 28px;
-}
-
-.appointment-card form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.appointment-card label {
-  font-weight: 600;
-  color: #123b5d;
-  margin-top: 5px;
-}
-
-.appointment-card input,
-.appointment-card select,
-.appointment-card textarea {
-  width: 100%;
-  padding: 13px 14px;
-  border: 1px solid #d8e2ec;
-  border-radius: 8px;
-  font-size: 15px;
-  outline: none;
-  background: #fff;
-}
-
-.appointment-card input:focus,
-.appointment-card select:focus,
-.appointment-card textarea:focus {
-  border-color: #176b87;
-  box-shadow: 0 0 0 3px rgba(23, 107, 135, 0.1);
-}
-
-.appointment-card textarea {
-  min-height: 110px;
-  resize: vertical;
-}
-
-.appointment-card button {
-  padding: 14px;
-  margin-top: 12px;
-  background: #176b87;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.appointment-card button:hover {
-  background: #123b5d;
-}
-
-.appointment-card button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.appointment-card > a {
-  display: block;
-  text-align: center;
-  margin-top: 20px;
-  color: #176b87;
-  text-decoration: none;
-}
-
-.appointment-card > a:hover {
-  text-decoration: underline;
-}
-
-@media (max-width: 600px) {
-  .appointment-card {
-    padding: 25px 20px;
-  }
+/* Dropdown options */
+.appointment-container select option {
+  color: #000000;
+  background-color: #ffffff;
 }
